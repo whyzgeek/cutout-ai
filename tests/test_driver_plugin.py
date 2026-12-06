@@ -244,3 +244,38 @@ async def test_a_deeply_nested_project_still_gets_its_hub(tmp_path: Path, user_c
     async with driver(hub) as d:
         await d.as_plugin({"kind": "hello", "tools": []})  # the plugin's report reaches the hub
         assert (await d.call("profiles"))["profiles"]
+
+
+async def test_a_delegation_naming_a_plugin_tool_waits_for_the_plugins_late_hello(
+    hub: HubLaunch, user_config: UserConfig, fake: FakeDelegate
+) -> None:
+    setup(user_config, fake, [{"call": "stamp", "args": {"text": "hello"}}])
+    async with driver(hub) as d:
+        await d.review_map()
+        started = asyncio.create_task(delegate(d, scope={"write": ["src/"], "tools": ["stamp"]}))
+        await asyncio.sleep(2)  # OpenCode loads the plugin late (a slow machine)
+        await d.as_plugin({"kind": "hello", "tools": [STAMP]})
+        did = await started
+        for _ in range(20):
+            events = (await d.call("wait", ids=[did], timeout=1))["events"]
+            for run in [e for e in events if e["type"] == "plugin_tool_run"]:
+                await d.as_plugin(
+                    {"kind": "tool_run", "tool": "stamp", "input": run["args"], "output": "STAMP-5"}
+                )
+            if any(e["type"] == "done" for e in events):
+                break
+    [call] = fake.calls()
+    assert call["reply"] == "STAMP-5" and not call["is_error"]
+
+
+async def test_a_delegation_naming_a_plugin_tool_is_refused_when_the_plugin_never_says_hello(
+    hub: HubLaunch, user_config: UserConfig, fake: FakeDelegate
+) -> None:
+    setup(user_config, fake, [])
+    async with driver(hub) as d:
+        await d.review_map()
+        error = await d.refusal(
+            "delegate", task="t", profile="fake", brief="Stamp it.",
+            scope={"write": ["src/"], "tools": ["stamp"]}, driver_model="m",
+        )  # fmt: skip
+    assert "plugin" in error and "stamp" in error

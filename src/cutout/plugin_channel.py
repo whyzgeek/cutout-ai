@@ -31,6 +31,7 @@ MAX_BODY = 1_000_000
 READ_TIMEOUT = 5.0
 ANSWER_WAIT = 15.0  # seconds `approve` waits for the plugin's report of the user's answer
 ANSWER_FRESH = 30.0  # an answer older than this doesn't count (no replaying old answers)
+HELLO_WAIT = 20.0  # seconds a delegation that names plugin tools waits for the plugin to list them
 
 
 @dataclass
@@ -76,6 +77,16 @@ class Channel:
     def discard(self, arguments: dict[str, Any]) -> None:
         """Use up the answers for this call without counting them (a refused concurrent approve)."""
         self.approvals = [a for a in self.approvals if a["input"] != arguments]
+
+    async def tools_reported(self, names: list[str], timeout: float = HELLO_WAIT) -> bool:
+        """Wait until the plugin's hello lists these tools (it says hello every few seconds, and OpenCode may
+        register a plugin's tools after the first); False if they aren't there after `timeout`."""
+        try:
+            async with asyncio.timeout(timeout), self._changed:
+                await self._changed.wait_for(lambda: set(names) <= {t["name"] for t in self.tools})
+        except TimeoutError:
+            return False
+        return True
 
     async def run_output(self, tool: str, arguments: dict[str, Any], timeout: float) -> str | None:
         """The output of the driver running this tool with these arguments from now on, or None in time.

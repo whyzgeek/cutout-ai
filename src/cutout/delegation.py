@@ -201,11 +201,18 @@ class Delegations:
         return [self.history.rel(p) for p in [*d.scope.write, *d.extra_writes]]
 
     async def prepare(self, scope: Scope) -> None:
-        """Start the driver MCP servers a scope names; a server that doesn't start is reported (R9.6)."""
+        """Start the driver MCP servers a scope names; a server that doesn't start is reported (R9.6). A scope
+        that names the driver's plugin tools waits for the plugin's hello, which lists them."""
         try:
             await self.relays.start(self.relays.names(scope.tools))
         except RelayError as e:
             raise DelegationError(str(e)) from None
+        named = [t for t in self.cfg.driver.plugin_tools if any(wildcard(p, t) for p in scope.tools)]
+        if named and not await self.channel.tools_reported(named):
+            raise DelegationError(
+                f"the driver plugin hasn't reported its tools ({', '.join(named)}): it isn't loaded, so the "
+                "delegation can't use them (`cutout doctor`, then `cutout init` to install it again)"
+            )
 
     def discard_answer(self, arguments: dict[str, Any]) -> None:
         self.channel.discard(arguments)
