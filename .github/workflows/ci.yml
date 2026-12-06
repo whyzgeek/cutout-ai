@@ -71,7 +71,8 @@ jobs:
           echo "CUTOUT_OPENCODE=$(command -v opencode)" >> "$GITHUB_ENV"
       - name: Tests
         timeout-minutes: 45
-        run: uv run pytest -q --cov --cov-report=xml
+        # coverage on 3.14 only: on 3.11 its tracer slows the hub's start past OpenCode's wait for it
+        run: uv run pytest -q ${{ matrix.python == '3.14' && '--cov --cov-report=xml' || '' }}
       - name: Coverage to Codecov
         if: matrix.python == '3.14'
         timeout-minutes: 5
