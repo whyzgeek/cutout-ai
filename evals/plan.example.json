@@ -1,0 +1,23 @@
+{
+  "router": "http://127.0.0.1:8080/v1",
+  "drivers": {
+    "a": {"model": "<the server's id for driver model A>", "context": 160000,
+             "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "min_p": 0}},
+    "b": {"model": "<the server's id for driver model B>", "context": 104000,
+              "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0,
+                           "presence_penalty": 0, "repeat_penalty": 1.0}}
+  },
+  "opencode": "<the OpenCode binary>",
+  "delegate_model": "claude-sonnet-5-5",
+  "helper_model": "claude-haiku-5-5",
+  "token_file": "<a file holding a Claude Code OAuth token, from `claude setup-token`>",
+  "docker": ["docker"],
+  "image": "<the Claude Code delegate image's tag: `cutout doctor` shows it>",
+  "web": {"WEB_URL_TAX": "<the address of src/cutout/trial/tasks/tax-2/web/rate-notice.md>",
+          "WEB_URL_CODE": "<the address of src/cutout/trial/tasks/code-2/web/style-guide.md>"},
+  "tasks": ["tax-2", "tax-3", "code-2", "code-3"],
+  "arms": ["cutout", "cutout-local", "cutout-cloud", "local", "cloud"],
+  "repeats": 3,
+  "arm_repeats": {"cutout-local": 1},
+  "minutes": 90
+}

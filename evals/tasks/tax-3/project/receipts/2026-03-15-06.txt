@@ -1,0 +1,5 @@
+CLOUDLEDGER
+Date: 2026-03-15
+Customer: Halvard Osei-Trevelyan
+Accounting software, annual (freelance business)    348.00
+TOTAL                                           348.00

@@ -1,0 +1,9 @@
+INVOICE HO-2026-01
+From:     Halvard Osei-Trevelyan, freelance surveying
+To:       Brindlecombe Joinery
+Issued:   2026-02-21
+Paid:     2026-03-10
+
+Survey and report                    2,200.00
+TOTAL                                2,200.00
+Pay to:   LD83 0071 5544 2210 9087

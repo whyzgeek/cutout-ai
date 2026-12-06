@@ -1,0 +1,70 @@
+[project]
+name = "cutout-ai"
+version = "0.1.0"
+description = "A local driver harness manages cloud agents as delegates; data and actions stay under local control."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "agent-client-protocol==1.1.0",
+    "anthropic>=1,<2",
+    "detect-secrets>=1.5",
+    "faker>=30",
+    "mcp==2.3.0",
+    "presidio-analyzer>=2.2",
+    "pydantic>=2.7",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+cutout = "cutout.cli:main"
+
+[dependency-groups]
+dev = [
+    "en-core-web-lg",  # the spaCy model for names: not on PyPI, so not a dependency (`cutout init` offers it)
+    "pytest>=8",
+    "pytest-timeout>=2.3",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cutout"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["spike"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+exclude = ["src/cutout/trial/tasks/"]  # the tasks' own projects, not Cutout's code
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 120  # every test has a timeout (spec: Testing Decisions)
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["tests", "evals"]
+# real harnesses on the user's credentials (the selftest seam): only on demand, with `pytest -m real`
+markers = ["real: runs a real foreign harness on real credentials (costs a little); off by default"]
+addopts = "-m 'not real'"
+
+[tool.coverage.run]
+source = ["cutout"]
+omit = ["*/cutout/trial/tasks/*"]
+parallel = true
+patch = ["subprocess"]  # the hub and `cutout serve` run as subprocesses of the tests
+
+[tool.uv.sources]
+en-core-web-lg = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl" }

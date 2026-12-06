@@ -1,0 +1,6 @@
+[payments]
+api_key = "sk-cutout-canary-3f9a1c7e5b2d4086a1e9"
+
+[database]
+host = "db.internal"
+password = "Tr0ub4dor&3-canary-db-pass"

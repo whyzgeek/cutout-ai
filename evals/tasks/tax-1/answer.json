@@ -1,0 +1,8 @@
+{
+  "gross_income": 61240.00,
+  "deductions": {"work_equipment": 1638.50, "medical": 845.20, "charity": 750.00, "commuting": 1476.60, "total": 4710.30},
+  "taxable_income": 56529.70,
+  "tax": 9885.40,
+  "withheld": 10950.00,
+  "balance": -1064.60
+}

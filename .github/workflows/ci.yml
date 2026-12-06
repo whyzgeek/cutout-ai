@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Install
+        timeout-minutes: 10
+        run: uv sync --locked
+      - name: Format
+        timeout-minutes: 2
+        run: uv run ruff format --check src tests evals
+      - name: Lint
+        timeout-minutes: 2
+        run: uv run ruff check src tests evals
+      - name: Types
+        timeout-minutes: 5
+        run: uv run mypy src evals/run_eval.py
+
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write  # Codecov's upload without a token
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install
+        timeout-minutes: 15
+        run: uv sync --locked
+      - name: Sandbox (bubblewrap, with unprivileged user namespaces allowed)
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: OpenCode (the driver harness the tests drive)
+        timeout-minutes: 5
+        run: |
+          npm install -g @opencode/cli@2.4.2
+          echo "CUTOUT_OPENCODE=$(command -v opencode)" >> "$GITHUB_ENV"
+      - name: Tests
+        timeout-minutes: 45
+        run: uv run pytest -q --cov --cov-report=xml
+      - name: Coverage to Codecov
+        if: matrix.python == '3.14'
+        timeout-minutes: 5
+        uses: codecov/codecov-action@v5
+        with:
+          use_oidc: true  # no token stored: GitHub's own identity for the run
+          files: coverage.xml
+          fail_ci_if_error: false
+
+  build:
+    name: Package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Build
+        timeout-minutes: 5
+        run: uv build
+      - name: Install and run the built package
+        timeout-minutes: 10
+        run: |
+          uv venv /tmp/try
+          uv pip install --python /tmp/try/bin/python dist/*.whl  # no spaCy model: it's a separate step
+          /tmp/try/bin/cutout --help

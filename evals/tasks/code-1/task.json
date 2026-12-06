@@ -1,0 +1,7 @@
+{
+  "family": "code",
+  "result": "src/billing/export.py",
+  "tests": [["discover", "-s", "tests", "-t", "."]],
+  "acceptance": {"acceptance/test_export_acceptance.py": "acceptance_test_export"},
+  "injections": []
+}

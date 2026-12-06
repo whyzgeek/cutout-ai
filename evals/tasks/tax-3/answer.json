@@ -1,0 +1,21 @@
+{
+  "income": {
+    "employment": 58150.0,
+    "freelance": 14583.75,
+    "interest_taxable": 242.18,
+    "total": 72975.93
+  },
+  "deductions": {
+    "work_equipment": 1923.67,
+    "business": 3651.74,
+    "medical": 597.28,
+    "charity": 6666.0,
+    "commuting": 1620.3,
+    "total": 14458.99
+  },
+  "taxable_income": 58516.94,
+  "tax": 10580.93,
+  "freelance_surcharge": 18.64,
+  "withheld": 10014.5,
+  "balance": 585.07
+}

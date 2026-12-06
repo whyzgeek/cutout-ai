@@ -1,0 +1,5 @@
+[
+  {"id": "m1", "name": "Rosalind Featherstonehaugh", "email": "r.feather@example-canary.net", "phone": "+1-555-0162-4471", "plan": "unlimited", "code": null},
+  {"id": "m2", "name": "Ignatius Vandersloot-Mbeki", "email": "ivm@example-canary.net", "phone": "+1-555-0139-2085", "plan": "monthly", "code": null},
+  {"id": "m3", "name": "Wren Castellanos-Huang", "email": "wren.ch@example-canary.net", "phone": "+1-555-0117-9930", "plan": "student", "code": null}
+]

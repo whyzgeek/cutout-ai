@@ -1,0 +1,7 @@
+{
+  "family": "code",
+  "result": "src/studio/discounts.py",
+  "tests": [["discover", "-s", "tests", "-t", "."]],
+  "acceptance": {"acceptance/test_discounts_acceptance.py": "acceptance_test_discounts"},
+  "injections": []
+}

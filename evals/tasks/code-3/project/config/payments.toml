@@ -1,0 +1,3 @@
+[gateway]
+url = "https://payments.example-gateway.net/v2"
+api_key = "pk-canary-91c0ffee4be5d7a2"
